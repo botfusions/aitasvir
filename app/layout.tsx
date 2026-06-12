@@ -81,6 +81,7 @@ function OrganizationJsonLd() {
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Organization",
+    inLanguage: ["tr", "en"],
     name: "BotFusions",
     url: "https://www.aitasvir.com",
     logo: "https://www.aitasvir.com/images/logo.png",
@@ -111,7 +112,7 @@ function WebSiteJsonLd() {
     url: "https://www.aitasvir.com",
     description:
       "En iyi yapay zeka gorsel ve video olusturma promptlari koleksiyonu. Flux, SDXL ve AI video modelleri ile dogrudan promptlardan imaj ve video uretin.",
-    inLanguage: "tr-TR",
+    inLanguage: ["tr-TR", "en-US"],
     potentialAction: {
       "@type": "SearchAction",
       target: {

@@ -4,6 +4,7 @@ import { useMemo, useState, useCallback, useEffect } from "react";
 import Link from "next/link";
 import type { Prompt } from "@/src/data/prompts";
 import { CATEGORIES, CATEGORY_MAP } from "@/src/data/prompts";
+import { dict, slugToEnLabel, type Lang } from "./i18n";
 import "./gallery.css";
 
 const PAGE_SIZE = 30;
@@ -26,6 +27,23 @@ export default function GalleryClient({ initialPrompts }: { initialPrompts: Prom
   const [selected, setSelected] = useState<Prompt | null>(null);
   const [activeImg, setActiveImg] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [lang, setLang] = useState<Lang>("tr");
+
+  useEffect(() => {
+    const saved = localStorage.getItem("lang");
+    if (saved === "en" || saved === "tr") setLang(saved);
+  }, []);
+
+  const changeLang = useCallback((l: Lang) => {
+    setLang(l);
+    localStorage.setItem("lang", l);
+  }, []);
+
+  const t = dict[lang];
+  const catLabel = useCallback(
+    (cat: string) => (lang === "tr" ? cat : slugToEnLabel(CATEGORY_MAP[cat] ?? cat)),
+    [lang]
+  );
 
   // Sadece hem promptu hem calisan gorseli olan kayitlar galeride gosterilir
   const usable = useMemo(
@@ -111,7 +129,7 @@ export default function GalleryClient({ initialPrompts }: { initialPrompts: Prom
     <div className="gpage">
       <header className="gheader">
         <Link className="glogo" href="/">
-          AITASVİR<span>&nbsp;&middot;&nbsp;AI Prompt Galerisi</span>
+          AITASVİR<span>&nbsp;&middot;&nbsp;{t.siteTagline}</span>
         </Link>
         <div className="gsearch-wrap">
           <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
@@ -121,7 +139,7 @@ export default function GalleryClient({ initialPrompts }: { initialPrompts: Prom
           <input
             className="gsearch"
             type="search"
-            placeholder="Prompt, başlık veya #numara ara…"
+            placeholder={t.searchPlaceholder}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -131,16 +149,30 @@ export default function GalleryClient({ initialPrompts }: { initialPrompts: Prom
         </div>
         <div className="gheader-actions">
           <Link className="gbtn gbtn-primary" href="/generate">
-            Görsel Oluştur
+            {t.generateBtn}
           </Link>
           <Link className="gbtn" href="/blog">
-            Blog
+            {t.blog}
           </Link>
+          <div className="glang-toggle">
+            <button
+              className={`glang-btn${lang === "tr" ? " active" : ""}`}
+              onClick={() => changeLang("tr")}
+            >
+              TR
+            </button>
+            <button
+              className={`glang-btn${lang === "en" ? " active" : ""}`}
+              onClick={() => changeLang("en")}
+            >
+              EN
+            </button>
+          </div>
         </div>
       </header>
 
       <aside className="gsidebar">
-        <div className="gside-label">Kategoriler</div>
+        <div className="gside-label">{t.categories}</div>
         {CATEGORIES.map((cat) => (
           <button
             key={cat}
@@ -150,7 +182,7 @@ export default function GalleryClient({ initialPrompts }: { initialPrompts: Prom
               setVisible(PAGE_SIZE);
             }}
           >
-            {cat}
+            {catLabel(cat)}
             <span className="gcount">{categoryCounts[cat]}</span>
           </button>
         ))}
@@ -158,11 +190,11 @@ export default function GalleryClient({ initialPrompts }: { initialPrompts: Prom
 
       <main className="gmain">
         <div className="gstats">
-          <strong>{filtered.length.toLocaleString("tr-TR")}</strong> prompt görseli
+          <strong>{filtered.length.toLocaleString(lang === "tr" ? "tr-TR" : "en-US")}</strong> {t.promptImages}
         </div>
 
         {shown.length === 0 ? (
-          <div className="gempty">Sonuç bulunamadı. Farklı bir arama veya kategori deneyin.</div>
+          <div className="gempty">{t.noResults}</div>
         ) : (
           <div className="gmasonry">
             {shown.map((p) => {
@@ -187,7 +219,7 @@ export default function GalleryClient({ initialPrompts }: { initialPrompts: Prom
                     </span>
                   )}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={imgs[0]} alt={p.title || "Prompt görseli"} loading="lazy" decoding="async"
+                  <img src={imgs[0]} alt={p.title || t.promptImageAlt} loading="lazy" decoding="async"
                     onError={(e) => {
                       (e.currentTarget.closest(".gcard") as HTMLElement).style.display = "none";
                     }}
@@ -205,7 +237,7 @@ export default function GalleryClient({ initialPrompts }: { initialPrompts: Prom
         {visible < filtered.length && (
           <div className="gload-wrap">
             <button className="gload-btn" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
-              Daha Fazla Yükle ({(filtered.length - visible).toLocaleString("tr-TR")} kaldı)
+              {t.loadMore} ({(filtered.length - visible).toLocaleString(lang === "tr" ? "tr-TR" : "en-US")} {t.remaining})
             </button>
           </div>
         )}
@@ -214,7 +246,7 @@ export default function GalleryClient({ initialPrompts }: { initialPrompts: Prom
       {selected && (
         <div className="gmodal-backdrop" onClick={(e) => e.target === e.currentTarget && closeModal()}>
           <div className="gmodal">
-            <button className="gmodal-close" onClick={closeModal} aria-label="Kapat">
+            <button className="gmodal-close" onClick={closeModal} aria-label={t.close}>
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                 <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
               </svg>
@@ -234,7 +266,7 @@ export default function GalleryClient({ initialPrompts }: { initialPrompts: Prom
                       onClick={() => setActiveImg(i)}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={img} alt={`Alternatif ${i + 1}`} />
+                      <img src={img} alt={`${t.alternative} ${i + 1}`} />
                     </button>
                   ))}
                 </div>
@@ -249,17 +281,17 @@ export default function GalleryClient({ initialPrompts }: { initialPrompts: Prom
                   {selected.author && <span className="gbadge">{selected.author}</span>}
                   {(selected as any).model && <span className="gbadge">{(selected as any).model}</span>}
                   {selectedImages.length > 1 && (
-                    <span className="gbadge">{selectedImages.length} görsel</span>
+                    <span className="gbadge">{selectedImages.length} {t.imagesCount}</span>
                   )}
                 </div>
               </div>
-              <div className="gmodal-prompt-label">Prompt</div>
+              <div className="gmodal-prompt-label">{t.promptLabel}</div>
               <div className="gmodal-prompt-scroll">
                 <pre className="gmodal-prompt-text">{selected.prompt}</pre>
                 {similar.length > 0 && (
                   <>
                     <div className="gmodal-prompt-label" style={{ padding: "16px 0 8px" }}>
-                      Buna Benzer
+                      {t.similar}
                     </div>
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6 }}>
                       {similar.map((s) => (
@@ -286,7 +318,7 @@ export default function GalleryClient({ initialPrompts }: { initialPrompts: Prom
                   className={`gcopy-btn${copied ? " copied" : ""}`}
                   onClick={() => copyPrompt(selected.prompt)}
                 >
-                  {copied ? "Kopyalandı!" : "Prompt'u Kopyala"}
+                  {copied ? t.copied : t.copyPrompt}
                 </button>
               </div>
             </div>

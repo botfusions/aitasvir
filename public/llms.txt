@@ -8,6 +8,8 @@ AITASVIR STUDYO, yapay zeka ile gorsel ve video olusturmak icin hazir prompt sab
 
 Ayrica sitemiz uzerinden Flux Schnell, Flux Pro, SDXL modelleri ile dogrudan AI gorsel olusturabilirsiniz. Ucretsiz baslangic kredileri ile deneyimlemeye baslayabilirsiniz.
 
+Site arayuzu iki dillidir: Turkce (varsayilan) ve Ingilizce. / The site interface is bilingual: Turkish (default) and English.
+
 ## Temel Ozellikler
 
 - 3700+ hazir AI prompt sablonu
